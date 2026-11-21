@@ -200,4 +200,45 @@ class BookControllerIntegrationTest {
         mockMvc.perform(get("/api/v1/books/BD-01")).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/v1/books/BD-02")).andExpect(status().isNotFound());
     }
+
+    @Test
+    @DisplayName("POST /api/v1/books/import and undoImport roundtrip")
+    void importAndUndo_Success() throws Exception {
+        String csv = "Barcode,Title,Author,Department,Status,Shelf\nIMP-01,Imported Book,Author X,CS,Available,A1\n";
+        org.springframework.mock.web.MockMultipartFile file = new org.springframework.mock.web.MockMultipartFile(
+                "file", "import_test.csv", "text/csv", csv.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
+
+        // Import
+        mockMvc.perform(multipart("/api/v1/books/import").file(file))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rowsOk", is(1)))
+                .andExpect(jsonPath("$.rowsFailed", is(0)));
+
+        mockMvc.perform(get("/api/v1/books/IMP-01"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title", is("Imported Book")));
+
+        // Undo
+        mockMvc.perform(post("/api/v1/books/import/undo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deletedCount", is(1)));
+
+        mockMvc.perform(get("/api/v1/books/IMP-01"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/books/export streams CSV catalog")
+    void exportBooks_Csv_Success() throws Exception {
+        CreateBookRequest create = new CreateBookRequest("EXP-01", "Exported Title", "Exported Author", "CS", BookStatus.AVAILABLE, "S1");
+        mockMvc.perform(post("/api/v1/books").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(create)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/v1/books/export").param("format", "csv"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", containsString("text/csv")))
+                .andExpect(content().string(containsString("EXP-01")))
+                .andExpect(content().string(containsString("Exported Title")));
+    }
 }
