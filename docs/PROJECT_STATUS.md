@@ -1,8 +1,8 @@
 # Libro-Bot — Project Status (end to end)
-Last updated: 2026-12-06 14:00 IST
+Last updated: 2026-12-06 14:25 IST
 Current branch: librobot2.0
-Last prompt completed: Verification & Cleanup Round (fixing Boot 4 build/test issues and aligning status/open questions)
-Next prompt to run: Prompt 1.4 — Shelves GET/PUT Endpoints (after Nishanth answers Open Questions and runs Docker tests)
+Last prompt completed: Prompt 1.6 — Audit Classification Service (TDD, Pure Java, Decisions D1–D4 & ADR 0003)
+Next prompt to run: Prompt 1.7 — Audit Module: Audit Sessions & Scan-Event Ingestion (Reordered before 1.4 Shelves)
 
 ## 1. Overall progress
 
@@ -17,15 +17,15 @@ Next prompt to run: Prompt 1.4 — Shelves GET/PUT Endpoints (after Nishanth ans
   - [x] 1.1 Generate project (WebMVC, Validation, Data JPA, MySQL 8, Flyway, Actuator, OpenAPI) — IMPLEMENTED BUT NOT VERIFIED (compile VERIFIED; runtime `/actuator/health` and Swagger UI pending host MySQL)
   - [x] 1.2 Flyway migrations for core tables (`books`, `shelves`, `audit_sessions`, `scan_events`, `import_jobs`) & JPA entities — IMPLEMENTED BUT NOT VERIFIED (Testcontainers run pending host Docker)
   - [x] 1.3 Inventory module: Book CRUD, bulk delete, search/pagination, RFC 7807 problem details — IMPLEMENTED BUT NOT VERIFIED (`BookServiceTest` 8/8 VERIFIED; `BookControllerIntegrationTest` pending host Docker)
-  - [ ] 1.4 Shelves (`GET/PUT /api/v1/shelves` department-to-shelf map) — NOT STARTED
+  - [ ] 1.4 Shelves (`GET/PUT /api/v1/shelves` department-to-shelf map) — NOT STARTED *(reordered after 1.6 and 1.7)*
   - [x] 1.5 Import/export with Apache POI & Commons CSV: auto-matching, deduplication, backup, undo — IMPLEMENTED BUT NOT VERIFIED (`BookImportExportServiceTest` 4/4 VERIFIED; integration tests pending host Docker)
-  - [ ] 1.6 Audit classification service (tests first from `docs/legacy-behaviour.md` & `samples/fixtures/audit_fixtures.json`) — PLANNED
-  - [ ] 1.7 Audit module: audit sessions and scan-event ingestion — PLANNED
+  - [x] 1.6 Audit classification service (tests first from `docs/legacy-behaviour.md` & `samples/fixtures/audit_fixtures.json`) — VERIFIED (`ClassificationServiceTest` 10/10 passing, pure Java, ADR 0003 D1–D4)
+  - [ ] 1.7 Audit module: audit sessions and scan-event ingestion — PLANNED *(Next prompt)*
   - [ ] 1.8 Reports module: Word audit report (`.docx`) matching legacy structure — PLANNED
   - [ ] 1.9 Stats endpoint for Overview page, Problem Details polish, OpenAPI docs — PLANNED
-- [ ] **Phase 2: Python vision service** — PLANNED
-- [ ] **Phase 3: Frontend migration and integration** — PLANNED
-- [ ] **Phase 4: Hardening and the "kill test"** — PLANNED *(MVP cut line)*
+- [ ] **Phase 2: Python vision service** — PLANNED *(Decision pending after clean Phase 1 showcase)*
+- [ ] **Phase 3: Frontend migration and integration** — PLANNED *(Decision pending after clean Phase 1 showcase)*
+- [ ] **Phase 4: Hardening and the "kill test"** — PLANNED *(MVP cut line; decision pending after clean Phase 1 showcase)*
 - [ ] **Phase 5: Circulation and vision fallbacks** — PLANNED
 - [ ] **Phase 6: Authentication and roles** — PLANNED
 - [ ] **Phase 7: Multi-tenancy** — PLANNED
@@ -34,7 +34,7 @@ Next prompt to run: Prompt 1.4 — Shelves GET/PUT Endpoints (after Nishanth ans
 
 ## 2. Git state
 
-- Working branch: `librobot2.0` (`16496afc2c4176aa6158875a31c9085c49fc8a55` prior to this status commit), pushed to origin: pending status commit push
+- Working branch: `librobot2.0` (`1448d82a...` prior to this status commit), pushed to origin: pending status commit push
 - Protected hashes (confirmed unchanged via `git rev-parse`):
   - `origin/main` (original baseline): `d57f3f70e8b15d0ecfcbf51600f6ee4a8525b6a7`
   - `origin/main` (current): `506341250c27f6e72dddf7ac090128df280acd62` *(includes README documentation commits pushed by Nishanth directly to `main` on Nov 3–10; untouched in this round)*
@@ -72,7 +72,7 @@ The repository is a **monorepo**:
   - `common`: `TenantContext` (`default-tenant`), `GlobalExceptionHandler` (RFC 7807 `ProblemDetail`), `ResourceNotFoundException`, `DuplicateResourceException`
   - `iam`: `Tenant` (`tenants`)
   - `inventory`: `Book`, `BookStatus`, `Shelf`, `ImportJob`, `ImportJobStatus`, `BookRepository`, `ShelfRepository`, `ImportJobRepository`, `BookSpecifications`, `BookMapper`, `BookService`, `BookImportExportService`, `BookController`, DTO records in `com.librobot.inventory.dto`
-  - `audit`: `AuditSession`, `AuditSessionStatus`, `ScanEvent`, `AuditClassification`
+  - `audit`: `AuditSession`, `AuditSessionStatus`, `ScanEvent`, `AuditClassification` (includes `UNKNOWN`), `ClassificationService` (pure Java domain logic), `CatalogBook`, `ClassificationResult`, `MisplacedBookItem`
   - `reports`, `circulation`, `billing`, `realtime`: package skeletons (`package-info.java`)
 - **API Endpoints Implemented (all `IMPLEMENTED BUT NOT VERIFIED` pending Docker integration test run):**
   - `GET /api/v1/books` — Search/filter/paginate books
@@ -106,21 +106,17 @@ All pages currently talk to legacy Flask backend at `http://127.0.0.1:5000`. Fro
 ## 7. Data
 
 - **Database:** MySQL 8.0 schema managed via Flyway (`V1` to `V6`), single default tenant seeded in `V1` (`id = 'default-tenant'`, `slug = 'srec-central'`).
-- **Reference Catalog:** `samples/fixtures/audit_fixtures.json` (30 books catalog, 5 scenarios).
+- **Reference Catalog:** `samples/fixtures/audit_fixtures.json` (30 fake books across 3 departments and 3 shelves: `C1`, `F1`, `E1`; 9 characterization scenarios).
 - **Legacy Sample:** `legacy/data/books_database_sample.xlsx` and `legacy/data/shelf_map.json`.
 
 ## 8. Tests and quality
 
-- `BookServiceTest` (8 unit tests): **VERIFIED** (`Tests run: 8, Failures: 0, Errors: 0, Skipped: 0` on 2026-12-06 via `.\mvnw.cmd clean test "-Dtest=BookServiceTest,BookImportExportServiceTest"`).
-- `BookImportExportServiceTest` (4 unit tests): **VERIFIED** (`Tests run: 4, Failures: 0, Errors: 0, Skipped: 0` on 2026-12-06 after aligning `commons-io` to `2.20.0`).
+- `ClassificationServiceTest` (10 characterization & D4 dynamic tests): **VERIFIED** (`Tests run: 10, Failures: 0, Errors: 0, Skipped: 0` on 2026-12-06 via `.\mvnw.cmd clean test "-Dtest=ClassificationServiceTest"`).
+- `BookServiceTest` (8 unit tests): **VERIFIED** (`Tests run: 8, Failures: 0, Errors: 0, Skipped: 0` on 2026-12-06).
+- `BookImportExportServiceTest` (4 unit tests): **VERIFIED** (`Tests run: 4, Failures: 0, Errors: 0, Skipped: 0` on 2026-12-06).
 - `SchemaValidationTest`: **IMPLEMENTED BUT NOT VERIFIED** (requires host Docker).
 - `BookControllerIntegrationTest`: **IMPLEMENTED BUT NOT VERIFIED** (requires host Docker).
-- Characterization fixtures (`samples/fixtures/audit_fixtures.json`):
-  - `SCENARIO_1_PERFECT_SHELF_AUDIT` — Documented from legacy behavior
-  - `SCENARIO_2_SHELF_AUDIT_WITH_MISPLACED_AND_MISSING` — Documented from legacy behavior
-  - `SCENARIO_3_UNCATALOGED_BARCODE` — **PENDING DECISION** (Section 13 Q2: `misplaced` vs `unknown`)
-  - `SCENARIO_4_DUPLICATE_SCAN_IDEMPOTENCY` — **PENDING DECISION** (Section 13 Q3: ignore repeats in session vs re-evaluate if shelf changes)
-  - `SCENARIO_5_NO_TARGET_SHELF_WHOLE_LIBRARY` — **PENDING DECISION** (Section 13 Q1 & Q5: free-form whole-library mode vs shelf-required mode)
+- Characterization fixtures (`samples/fixtures/audit_fixtures.json`): All 9 scenarios (`SCENARIO_1` through `SCENARIO_9`) approved under ADR 0003 D1–D4 and **VERIFIED** against `ClassificationService`.
 - Coverage & performance: **not measured**.
 
 ## 9. Resilience scenarios
@@ -161,30 +157,19 @@ All pages currently talk to legacy Flask backend at `http://127.0.0.1:5000`. Fro
 
 1. `docs/adr/0001-spring-boot-core-python-vision.md` — Decoupled Spring Boot Core Platform and Python Vision Service.
 2. `docs/adr/0002-mysql.md` — Relational persistence with MySQL 8.x and Flyway schema migrations.
+3. `docs/adr/0003-audit-rules.md` — Audit classification rules & session scope (D1: legacy whole-library fallback when `target_shelf == null`; D2: `UNKNOWN` on `ScanEvent`, `"misplaced"` in summary/report lists; D3: first-scan-wins in session + unique `eventId`; D4: fixed session `target_shelf`, dynamically recomputed lists).
 
 ## 13. Open questions for Nishanth
 
-1. **No target shelf selected (`build_status()` behavior):**
-   - In `legacy/backend/app.py:274-292`, when `target_shelf` is `None`/empty, every scanned cataloged book goes to `available` (`line 280`) and **can never be classified as `misplaced`**, even if physically on another shelf. Every unscanned cataloged book across the whole library is marked `safely_issued` or `missing` (`lines 288-292`).
-   - **Question:** Should Core keep this legacy whole-library fallback when `targetShelf == null`, or require `targetShelf` on every audit session? *(Dependent fixture: `SCENARIO_5_NO_TARGET_SHELF_WHOLE_LIBRARY` — **PENDING DECISION**)*
-2. **Unknown barcode classification (`AMBIGUOUS` between `build_status()` and `vision_worker()`):**
-   - `build_status()` (`legacy/backend/app.py:294-303`) adds uncataloged barcodes to `misplaced` (`"name": "Unknown Book"`, `"shelf": "Unknown"`, `"found_on_shelf": target_shelf or "Unknown"`), whereas `vision_worker()` (`legacy/backend/app.py:356-364`) sets `status = "unknown"` in `scan_records` and the `new_scan` WebSocket event.
-   - **Question:** In Core, should uncataloged barcodes be stored/classified under `MISPLACED` (as in `/status` and `.docx` reports) or as a distinct `UNKNOWN` enum value? *(Dependent fixture: `SCENARIO_3_UNCATALOGED_BARCODE` — **PENDING DECISION**)*
-3. **Duplicate scans of the same barcode in one session:**
-   - `legacy/backend/app.py:86,341-344` keeps `scanned_books = set()` and skips any barcode already in `scanned_books` (`if barcode_data not in scanned_books:`). Thus once scanned, a book is never re-evaluated during that session until `/reset_session`.
-   - **Question:** When `vision-service` sends a new `scan_event` (distinct `event_id`) for a barcode already scanned in the same `audit_session`, should Core ignore it (legacy parity) or re-evaluate if `detected_shelf` changed? *(Dependent fixture: `SCENARIO_4_DUPLICATE_SCAN_IDEMPOTENCY` — **PENDING DECISION**)*
-4. **Confirm `"safely_issued"` rule:**
-   - `legacy/backend/app.py:281-292` classifies a registered book as `safely_issued` **only when** it is NOT scanned (`else:` on line 281), is in scope (`target_shelf` is unset OR `book_shelf == target_shelf`), and `book_status.strip().lower() == 'issued'`. If an `'Issued'` book IS physically scanned on a shelf, `lines 274-280` classify it as `available` or `misplaced` instead.
-   - **Question:** Please confirm this exact rule for Prompt 1.6 tests.
-5. **Audit session scope (`AMBIGUOUS` / Global Mutable State):**
-   - `legacy/backend/app.py:85-90,452-463,702-710` uses global mutable `target_shelf = None` and `scanned_books = set()`, with no department-level audit filter and no automatic session reset when `POST /api/target_shelf` changes shelves.
-   - **Question:** In Core (`audit_sessions`), is a session strictly bound to one immutable `target_shelf` (or optional `null` for whole-library), and never per-department? *(Dependent fixture: `SCENARIO_5_NO_TARGET_SHELF_WHOLE_LIBRARY` — **PENDING DECISION**)*
+None currently blocking Phase 1 (D1–D4 approved by Nishanth on 2026-12-06 and recorded in `docs/adr/0003-audit-rules.md`; reorder `1.6 -> 1.7 -> 1.4` approved; scope prioritized on a clean, fully tested Phase 1 before deciding on Phases 2–4).
 
 ## 14. Verification log
 
 | Date | Command run | Result summary |
 |:---|:---|:---|
-| 2026-12-06 | `.\mvnw.cmd clean compile` | FAILED initially: missing Testcontainers 2.x versions (`pom.xml` had Boot 3 artifactIds). Fixed in `ebd9b1a`; re-run passed (`BUILD SUCCESS`, 39 source files compiled, release 17) |
+| 2026-12-06 | `.\mvnw.cmd clean test "-Dtest=ClassificationServiceTest"` (Step A, before impl) | FAILED as expected (TDD Red): `cannot find symbol: class ClassificationService, CatalogBook` |
+| 2026-12-06 | `.\mvnw.cmd clean test "-Dtest=ClassificationServiceTest"` (Step C, after impl) | VERIFIED: `Tests run: 10, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` |
+| 2026-12-06 | `.\mvnw.cmd clean compile` | FAILED initially (`pom.xml` Testcontainers 2.x artifactIds). Fixed in `ebd9b1a`; re-run passed (`BUILD SUCCESS`) |
 | 2026-12-06 | `.\mvnw.cmd clean test "-Dtest=BookServiceTest,BookImportExportServiceTest"` | FAILED initially: `@AutoConfigureMockMvc` Boot 3 package in `BookControllerIntegrationTest` (fixed in `d087546`) and `NoClassDefFoundError: UnsynchronizedBufferedReader` due to `commons-io` 2.16.1 vs 2.20.0 conflict (fixed in `16496af`). Re-run passed: `Tests run: 12, Failures: 0, Errors: 0, Skipped: 0` (`BookImportExportServiceTest`: 4/4, `BookServiceTest`: 8/8, `BUILD SUCCESS`) |
 | 2026-12-06 | `git ls-files \| Select-String "env\|xlsx\|json"` | VERIFIED clean: only `.env.example`, `frontend/.env.example`, `package*.json`, sample xlsx/json fixtures |
 | 2026-12-06 | `git grep -n -i "admin123"` | VERIFIED clean: no credentials in code (only status-doc note mention) |
@@ -194,6 +179,7 @@ All pages currently talk to legacy Flask backend at `http://127.0.0.1:5000`. Fro
 
 ## Changelog (newest first)
 
+- 2026-12-06 | Prompt 1.6: Audit Classification Service (TDD & ADR 0003): Recorded decisions D1–D4 in `docs/adr/0003-audit-rules.md`, expanded `samples/fixtures/audit_fixtures.json` to 30 fake books across 3 shelves and 9 scenarios, wrote failing JUnit 5 characterization tests (`ClassificationServiceTest`) first, implemented pure framework-free `ClassificationService` (`CatalogBook`, `ClassificationResult`, `MisplacedBookItem`, `AuditClassification.UNKNOWN`), and verified 10/10 passing.
 - 2026-12-06 | Verification & Cleanup | Fixed Boot 4 test starters (`testcontainers-junit-jupiter`, `testcontainers-mysql`, `spring-boot-starter-webmvc-test`) in `ebd9b1a`, updated `@AutoConfigureMockMvc` Boot 4 package in `d087546`, aligned `commons-io` to `2.20.0` in `16496af`, verified `BookServiceTest` (8/8) & `BookImportExportServiceTest` (4/4), aligned Phase 1 task numbering (`1.4` NOT STARTED, `1.5` IMPLEMENTED BUT NOT VERIFIED), and documented exact-quote Open Questions in `PROJECT_STATUS.md`.
 - 2026-11-21 | Prompt 1.5 (logged previously as 1.4): Import/Export with Apache POI & Commons CSV: Implemented `BookImportExportService`, `ShelfRepository`, `ImportJobRepository`, endpoints in `BookController`, and tests.
 - 2026-11-14 | Prompt 1.3: Inventory Module & Book REST Endpoints: Implemented `BookController`, `BookService`, `BookRepository`, `TenantContext`, DTOs, `BookMapper`, `BookSpecifications`, `GlobalExceptionHandler`, and tests.
