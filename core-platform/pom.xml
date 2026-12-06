@@ -89,6 +89,12 @@
             <artifactId>commons-csv</artifactId>
             <version>1.14.1</version>
         </dependency>
+        <!-- Align commons-io for commons-csv 1.14.1 (POI 5.3.0 pulls older 2.16.1) -->
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.20.0</version>
+        </dependency>
 
         <!-- Lombok (Optional boilerplate reduction) -->
         <dependency>
