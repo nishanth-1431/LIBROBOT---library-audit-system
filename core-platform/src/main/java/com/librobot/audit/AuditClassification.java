@@ -4,5 +4,6 @@ public enum AuditClassification {
     AVAILABLE,
     MISSING,
     MISPLACED,
-    SAFELY_ISSUED
+    SAFELY_ISSUED,
+    UNKNOWN
 }
