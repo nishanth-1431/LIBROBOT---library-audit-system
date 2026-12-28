@@ -1,0 +1,19 @@
+# Core API & config
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.4
+pydantic-settings==2.9.1
+python-multipart==0.0.20
+
+# HTTP client for publishing scan events to Spring Boot core
+httpx==0.28.1
+
+# Computer vision & barcode decoding
+opencv-python==4.11.0.86
+pyzbar==0.1.9
+numpy==2.2.5
+
+# Testing & linting
+pytest==8.3.5
+jsonschema==4.23.0
+ruff==0.11.8
