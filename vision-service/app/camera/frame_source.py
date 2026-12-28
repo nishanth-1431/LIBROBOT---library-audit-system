@@ -1,4 +1,4 @@
-"""Abstract frame source interface so USB, browser upload, RTSP, and handheld cameras swap cleanly."""
+"""Abstract frame source so USB, browser upload, RTSP, and handheld cameras swap cleanly."""
 
 from __future__ import annotations
 
