@@ -60,8 +60,21 @@ Per [`docs/adr/0003-audit-rules.md`](./adr/0003-audit-rules.md) (Decisions D1–
 | `GET` | `/actuator/health` | Service and MySQL readiness/health status | `200`, `503` |
 | `GET` | `/actuator/info` | Service metadata | `200` |
 
-## 6. Planned (Phase 2+ / Out of Phase 1 Scope)
-- Python FastAPI vision service (`/health`, `/video_feed`, `/camera/control`, `/v1/decode`, `/session`) — Phase 2
+## 6. Vision Service (`vision-service/`, FastAPI — Phase 2)
+
+- **Base URL (local dev):** `http://127.0.0.1:8000`
+- **Role:** Perception only (`FrameSource`, OpenCV + PyZbar, MJPEG, bounded SQLite FIFO buffer + publisher). Never accesses MySQL or audit rules.
+
+| Method | Path | Purpose | Status Codes |
+|:---|:---|:---|:---|
+| `GET` | `/health` | Liveness, `cameraState`, `cameraConnected`, `activeSessionId`, publisher stats; `status` is `UP`, `DEGRADED` (buffered events waiting), or `CAMERA_DISCONNECTED` | `200` |
+| `GET` | `/video_feed` | MJPEG stream (`multipart/x-mixed-replace; boundary=frame`) with bounding boxes | `200` |
+| `POST` | `/camera/control` | `{ "action": "START" \| "PAUSE" \| "STOP", "index"?, "width"?, "height"? }` | `200`, `422` |
+| `POST` | `/v1/decode` | Multipart image upload (max `10MB`) → `{ "barcodes": [...], "ocr": null, "colorHint": null }` | `200`, `400`, `413`, `503` |
+| `GET` | `/session` | Read currently bound audit `sessionId` (or `null`) | `200` |
+| `POST` | `/session` | Set or clear active audit `sessionId` (resets debounce window on change) | `200` |
+
+## 7. Planned (Phase 3+ / Out of Phase 1–2 Scope)
 - WebSocket STOMP topics (`/topic/audit/{sessionId}/scans`, `/topic/audit/{sessionId}/status`, `/topic/system/vision-status`) — Phase 3
 - Circulation (`/api/v1/circulation/*`) — Phase 5
 - Authentication & MFA (`/api/v1/auth/*`) — Phase 6
