@@ -20,4 +20,6 @@ public interface ShelfRepository extends JpaRepository<Shelf, Long> {
     List<Shelf> findAllByTenantId(String tenantId);
 
     boolean existsByTenantIdAndCode(String tenantId, String code);
+
+    long countByTenantId(String tenantId);
 }

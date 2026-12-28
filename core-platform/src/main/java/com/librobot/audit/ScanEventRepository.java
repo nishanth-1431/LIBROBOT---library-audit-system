@@ -37,6 +37,8 @@ public interface ScanEventRepository extends JpaRepository<ScanEvent, Long> {
 
     long countByTenantIdAndSessionId(String tenantId, String sessionId);
 
+    long countByTenantId(String tenantId);
+
     @Query("SELECT COUNT(DISTINCT e.barcode) FROM ScanEvent e WHERE e.tenantId = :tenantId AND e.sessionId = :sessionId")
     long countDistinctBarcodesByTenantIdAndSessionId(
             @Param("tenantId") String tenantId,

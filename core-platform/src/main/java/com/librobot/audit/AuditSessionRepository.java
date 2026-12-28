@@ -16,4 +16,8 @@ public interface AuditSessionRepository extends JpaRepository<AuditSession, Stri
     Optional<AuditSession> findByIdAndTenantId(String id, String tenantId);
 
     List<AuditSession> findAllByTenantIdOrderByStartedAtDesc(String tenantId);
+
+    Optional<AuditSession> findTopByTenantIdOrderByStartedAtDesc(String tenantId);
+
+    long countByTenantIdAndStatus(String tenantId, AuditSessionStatus status);
 }
