@@ -18,6 +18,8 @@ import java.util.Optional;
 @Repository
 public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificationExecutor<Book> {
 
+    List<Book> findAllByTenantId(String tenantId);
+
     Optional<Book> findByTenantIdAndBarcode(String tenantId, String barcode);
 
     boolean existsByTenantIdAndBarcode(String tenantId, String barcode);
