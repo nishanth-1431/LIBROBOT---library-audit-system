@@ -1,8 +1,8 @@
 # Libro-Bot — Project Status (end to end)
-Last updated: 2026-12-06 14:25 IST
+Last updated: 2026-12-28 06:36 IST
 Current branch: librobot2.0
-Last prompt completed: Prompt 1.6 — Audit Classification Service (TDD, Pure Java, Decisions D1–D4 & ADR 0003)
-Next prompt to run: Prompt 1.7 — Audit Module: Audit Sessions & Scan-Event Ingestion (Reordered before 1.4 Shelves)
+Last prompt completed: Legacy Differential Verification Harness (`tools/legacy-check/`)
+Next prompt to run: Prompt 1.7 — Audit Module: Audit Sessions & Scan-Event Ingestion (after Nishanth runs Docker tests)
 
 ## 1. Overall progress
 
@@ -34,7 +34,7 @@ Next prompt to run: Prompt 1.7 — Audit Module: Audit Sessions & Scan-Event Ing
 
 ## 2. Git state
 
-- Working branch: `librobot2.0` (`1448d82a...` prior to this status commit), pushed to origin: pending status commit push
+- Working branch: `librobot2.0` (`5dca3e0` prior to this status commit), pushed to origin: pending status commit push
 - Protected hashes (confirmed unchanged via `git rev-parse`):
   - `origin/main` (original baseline): `d57f3f70e8b15d0ecfcbf51600f6ee4a8525b6a7`
   - `origin/main` (current): `506341250c27f6e72dddf7ac090128df280acd62` *(includes README documentation commits pushed by Nishanth directly to `main` on Nov 3–10; untouched in this round)*
@@ -152,6 +152,7 @@ All pages currently talk to legacy Flask backend at `http://127.0.0.1:5000`. Fro
 4. **IDE Background Bytecode Compilation Clash:** The IDE Java language server can emit class version 65 (Java 21) `.class` files into `core-platform/target/`. Running `.\mvnw.cmd test` without `clean` can trigger `UnsupportedClassVersionError` on JDK 17 (`max class file version 61.0`); always run `.\mvnw.cmd clean test`.
 5. **Inherited `JpaRepository` Methods Lack Automatic Tenant Filter:** Custom methods in `BookRepository`, `ShelfRepository`, `ImportJobRepository`, and `BookSpecifications` all filter by `tenantId`, but raw `JpaRepository` methods (`findAll()`, `findById()`, `deleteAll()`) do not enforce `tenant_id` automatically.
 6. **Firebase Web API Key in Git History:** Nishanth must restrict the key in Google Cloud Console.
+7. **Future Product Idea (Post-Parity):** A book marked `"Issued"` in DB yet physically scanned on a shelf currently classifies as `AVAILABLE` (matching legacy `build_status()` parity). In a later version (Phase 5+), surface this as a dedicated `"status mismatch"` / unreturned-checkin alert.
 
 ## 12. Decisions (ADRs)
 
@@ -167,6 +168,8 @@ None currently blocking Phase 1 (D1–D4 approved by Nishanth on 2026-12-06 and 
 
 | Date | Command run | Result summary |
 |:---|:---|:---|
+| 2026-12-06 | `python tools/legacy-check/legacy_check.py` | VERIFIED: All 9 fixture scenarios (`SCENARIO_1`–`SCENARIO_9`) returned `MATCH` for both `legacy vs fixture` and `legacy vs Java` (`ClassificationService`) |
+| 2026-12-06 | `.\mvnw.cmd clean test "-Dtest=BookServiceTest,BookImportExportServiceTest,ClassificationServiceTest"` | VERIFIED: `Tests run: 22, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` |
 | 2026-12-06 | `.\mvnw.cmd clean test "-Dtest=ClassificationServiceTest"` (Step A, before impl) | FAILED as expected (TDD Red): `cannot find symbol: class ClassificationService, CatalogBook` |
 | 2026-12-06 | `.\mvnw.cmd clean test "-Dtest=ClassificationServiceTest"` (Step C, after impl) | VERIFIED: `Tests run: 10, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` |
 | 2026-12-06 | `.\mvnw.cmd clean compile` | FAILED initially (`pom.xml` Testcontainers 2.x artifactIds). Fixed in `ebd9b1a`; re-run passed (`BUILD SUCCESS`) |
@@ -179,6 +182,7 @@ None currently blocking Phase 1 (D1–D4 approved by Nishanth on 2026-12-06 and 
 
 ## Changelog (newest first)
 
+- 2026-12-06 | Legacy Differential Check: Added `tools/legacy-check/legacy_check.py` (verbatim `build_status()` from `legacy/backend/app.py:259-311`) and `JavaClassificationRunner.java`, verified `MATCH | MATCH` across all 9 scenarios (`legacy vs fixture` and `legacy vs Java`), and noted the post-parity `"status mismatch"` idea.
 - 2026-12-06 | Prompt 1.6: Audit Classification Service (TDD & ADR 0003): Recorded decisions D1–D4 in `docs/adr/0003-audit-rules.md`, expanded `samples/fixtures/audit_fixtures.json` to 30 fake books across 3 shelves and 9 scenarios, wrote failing JUnit 5 characterization tests (`ClassificationServiceTest`) first, implemented pure framework-free `ClassificationService` (`CatalogBook`, `ClassificationResult`, `MisplacedBookItem`, `AuditClassification.UNKNOWN`), and verified 10/10 passing.
 - 2026-12-06 | Verification & Cleanup | Fixed Boot 4 test starters (`testcontainers-junit-jupiter`, `testcontainers-mysql`, `spring-boot-starter-webmvc-test`) in `ebd9b1a`, updated `@AutoConfigureMockMvc` Boot 4 package in `d087546`, aligned `commons-io` to `2.20.0` in `16496af`, verified `BookServiceTest` (8/8) & `BookImportExportServiceTest` (4/4), aligned Phase 1 task numbering (`1.4` NOT STARTED, `1.5` IMPLEMENTED BUT NOT VERIFIED), and documented exact-quote Open Questions in `PROJECT_STATUS.md`.
 - 2026-11-21 | Prompt 1.5 (logged previously as 1.4): Import/Export with Apache POI & Commons CSV: Implemented `BookImportExportService`, `ShelfRepository`, `ImportJobRepository`, endpoints in `BookController`, and tests.
