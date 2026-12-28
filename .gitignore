@@ -5,8 +5,11 @@ backend/__pycache__/
 legacy/backend/venv/
 legacy/backend/__pycache__/
 **/venv/
+**/.venv/
 **/__pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 
 # Builds
 frontend/dist/
@@ -36,6 +39,11 @@ PROJECT_STATUS_END_TO_END.md
 
 # Logs & Temp
 *.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 frontend/build_err.txt
 frontend/build_err_utf8.txt
 database_dump.txt
