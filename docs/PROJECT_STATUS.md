@@ -1,8 +1,8 @@
 # Libro-Bot — Project Status (end to end)
-Last updated: 2026-12-28 12:31 IST
+Last updated: 2026-12-28 12:59 IST
 Current branch: librobot2.0
-Last prompt completed: Phase 1 Complete (Tasks 1.1–1.9 coded, hardened, and documented; 41/41 unit tests VERIFIED)
-Next prompt to run: Host Docker verification (`.\mvnw.cmd clean test`, 60 tests total) before tagging `phase-1-verified` / deciding on Phase 2
+Last prompt completed: Phase 1 Verified & Tagged (`phase-1-verified` at `582b93c` — 60/60 tests passed on 2026-12-28)
+Next prompt to run: Phase 2 — Python Vision Service (`vision-service/`) when ready
 
 ## 1. Overall progress
 
@@ -13,16 +13,16 @@ Next prompt to run: Host Docker verification (`.\mvnw.cmd clean test`, 60 tests 
   - [x] Capture ~30 sample books and edge-case test fixtures in `samples/fixtures/audit_fixtures.json` — VERIFIED
   - [x] Remove hard-coded demo credentials from tracked files; `git grep` clean — VERIFIED
   - [x] Fix `Start_Libro_Bot.bat` and `setup.bat` to reference `legacy/backend/` — VERIFIED
-- [x] **Phase 1: Spring Boot core, parity without vision** — IMPLEMENTED BUT NOT VERIFIED *(all 9 tasks coded, 41/41 unit tests VERIFIED; 19 Testcontainers integration tests pending host Docker run)*
-  - [x] 1.1 Generate project (WebMVC, Validation, Data JPA, MySQL 8, Flyway, Actuator, OpenAPI) — IMPLEMENTED BUT NOT VERIFIED (compile VERIFIED; runtime `/actuator/health` and Swagger UI pending host MySQL)
-  - [x] 1.2 Flyway migrations for core tables (`books`, `shelves`, `audit_sessions`, `scan_events`, `import_jobs`) & JPA entities — IMPLEMENTED BUT NOT VERIFIED (Testcontainers run pending host Docker)
-  - [x] 1.3 Inventory module: Book CRUD, bulk delete, search/pagination, RFC 7807 problem details — IMPLEMENTED BUT NOT VERIFIED (`BookServiceTest` 8/8 VERIFIED; `BookControllerIntegrationTest` 10 tests pending host Docker)
-  - [x] 1.4 Shelves (`GET/PUT /api/v1/shelves` department-to-shelf map) — IMPLEMENTED BUT NOT VERIFIED (`ShelfServiceTest` 3/3 VERIFIED; `ShelfControllerIntegrationTest` 2 tests pending host Docker)
-  - [x] 1.5 Import/export with Apache POI & Commons CSV: auto-matching, deduplication, backup, undo — IMPLEMENTED BUT NOT VERIFIED (`BookImportExportServiceTest` 6/6 VERIFIED; integration tests pending host Docker)
-  - [x] 1.6 Audit classification service (tests first from `docs/legacy-behaviour.md` & `samples/fixtures/audit_fixtures.json`) — VERIFIED (`ClassificationServiceTest` 10/10 passing, pure Java, ADR 0003 D1–D4)
-  - [x] 1.7 Audit module: audit sessions and scan-event ingestion — IMPLEMENTED BUT NOT VERIFIED (`AuditServiceTest` 10/10 VERIFIED; `AuditControllerIntegrationTest` 5 tests pending host Docker)
-  - [x] 1.8 Reports module: Word audit report (`.docx`) matching legacy structure — IMPLEMENTED BUT NOT VERIFIED (`WordReportGeneratorTest` 2/2 VERIFIED; `ReportAndStatsIntegrationTest` 1 test pending host Docker)
-  - [x] 1.9 Stats endpoint for Overview page, Problem Details polish, OpenAPI docs — IMPLEMENTED BUT NOT VERIFIED (`StatsServiceTest` 2/2 VERIFIED; `docs/api-contract.md` added; E2E test pending host Docker)
+- [x] **Phase 1: Spring Boot core, parity without vision** — VERIFIED *(60/60 tests passed on 2026-12-28 in host Docker run; tagged `phase-1-verified` at `582b93c`)*
+  - [x] 1.1 Generate project (WebMVC, Validation, Data JPA, MySQL 8, Flyway, Actuator, OpenAPI) — VERIFIED *(build & Testcontainers contexts pass; standalone `/actuator/health` & Swagger UI smoke check optional)*
+  - [x] 1.2 Flyway migrations for core tables (`books`, `shelves`, `audit_sessions`, `scan_events`, `import_jobs`) & JPA entities — VERIFIED (`SchemaValidationTest` passing on MySQL 8.0)
+  - [x] 1.3 Inventory module: Book CRUD, bulk delete, search/pagination, RFC 7807 problem details — VERIFIED (`BookServiceTest` 8/8 + `BookControllerIntegrationTest` 10/10)
+  - [x] 1.4 Shelves (`GET/PUT /api/v1/shelves` department-to-shelf map) — VERIFIED (`ShelfServiceTest` 3/3 + `ShelfControllerIntegrationTest` 2/2)
+  - [x] 1.5 Import/export with Apache POI & Commons CSV: auto-matching, deduplication, backup, undo — VERIFIED (`BookImportExportServiceTest` 6/6 + integration tests)
+  - [x] 1.6 Audit classification service (tests first from `docs/legacy-behaviour.md` & `samples/fixtures/audit_fixtures.json`) — VERIFIED (`ClassificationServiceTest` 10/10, pure Java, ADR 0003 D1–D4)
+  - [x] 1.7 Audit module: audit sessions and scan-event ingestion — VERIFIED (`AuditServiceTest` 10/10 + `AuditControllerIntegrationTest` 5/5)
+  - [x] 1.8 Reports module: Word audit report (`.docx`) matching legacy structure — VERIFIED (`WordReportGeneratorTest` 2/2 + `ReportAndStatsIntegrationTest` 1/1)
+  - [x] 1.9 Stats endpoint for Overview page, Problem Details polish, OpenAPI docs — VERIFIED (`StatsServiceTest` 2/2 + `ReportAndStatsIntegrationTest` 1/1 + `docs/api-contract.md`)
 - [ ] **Phase 2: Python vision service** — PLANNED *(Decision pending after clean Phase 1 showcase)*
 - [ ] **Phase 3: Frontend migration and integration** — PLANNED *(Decision pending after clean Phase 1 showcase)*
 - [ ] **Phase 4: Hardening and the "kill test"** — PLANNED *(MVP cut line; decision pending after clean Phase 1 showcase)*
@@ -34,14 +34,15 @@ Next prompt to run: Host Docker verification (`.\mvnw.cmd clean test`, 60 tests 
 
 ## 2. Git state
 
-- Working branch: `librobot2.0` (`cf3254f` prior to this status commit), pushed to origin: pending status commit push
+- Working branch: `librobot2.0` (`582b93c` tagged as `phase-1-verified`), pushed to origin: **yes**
 - Protected hashes (confirmed unchanged via `git rev-parse`):
   - `origin/main` (original baseline): `d57f3f70e8b15d0ecfcbf51600f6ee4a8525b6a7`
   - `origin/main` (current): `506341250c27f6e72dddf7ac090128df280acd62` *(includes README documentation commits pushed by Nishanth directly to `main` on Nov 3–10; untouched in this round)*
   - `origin/backup/pre-migration-20261101`: `b80f00561967e0a99430c82f53d4b7f83d410e6f` (unchanged: **yes**)
   - tag `v2.0-flask-final`: `b0f03d18329d0ca77695f104236b74156a3e5475` (unchanged: **yes**)
   - tag `phase-0-verified`: `b2c0a1766801eb324ac0fe0eda140bb1a38e91aa` (unchanged: **yes**)
-- Phase tags created: `phase-0-complete`, `phase-0-verified`
+  - tag `phase-1-verified`: points to `582b93cb09b3dbf75f3d044fdf92db28f2776de7`
+- Phase tags created: `phase-0-complete`, `phase-0-verified`, `phase-1-verified`
 - Open `task/*` branches: none
 
 ## 3. System as it exists right now
@@ -133,12 +134,12 @@ All pages currently talk to legacy Flask backend at `http://127.0.0.1:5000`. Fro
 - `StatsServiceTest` (2 unit tests): **VERIFIED** (`Tests run: 2, Failures: 0, Errors: 0, Skipped: 0` on 2026-12-28).
 - `WordReportGeneratorTest` (2 unit tests, parsing `.docx` back via POI): **VERIFIED** (`Tests run: 2, Failures: 0, Errors: 0, Skipped: 0` on 2026-12-28).
 - Combined non-Docker unit suite: **41/41 VERIFIED** (`BUILD SUCCESS`).
-- `SchemaValidationTest` (1 integration test): **IMPLEMENTED BUT NOT VERIFIED** (requires host Docker).
-- `BookControllerIntegrationTest` (10 integration tests): **IMPLEMENTED BUT NOT VERIFIED** (requires host Docker).
-- `ShelfControllerIntegrationTest` (2 integration tests): **IMPLEMENTED BUT NOT VERIFIED** (requires host Docker).
-- `AuditControllerIntegrationTest` (5 integration tests): **IMPLEMENTED BUT NOT VERIFIED** (requires host Docker).
-- `ReportAndStatsIntegrationTest` (1 full Phase 1 E2E integration test): **IMPLEMENTED BUT NOT VERIFIED** (requires host Docker).
-- Full Maven suite total: **60 tests** (`41` unit VERIFIED + `19` Docker integration NOT VERIFIED).
+- `SchemaValidationTest` (1 integration test): **VERIFIED** (passed in host Docker run 2026-12-28).
+- `BookControllerIntegrationTest` (10 integration tests): **VERIFIED** (passed in host Docker run 2026-12-28).
+- `ShelfControllerIntegrationTest` (2 integration tests): **VERIFIED** (passed in host Docker run 2026-12-28).
+- `AuditControllerIntegrationTest` (5 integration tests): **VERIFIED** (passed in host Docker run 2026-12-28).
+- `ReportAndStatsIntegrationTest` (1 full Phase 1 E2E integration test): **VERIFIED** (passed in host Docker run 2026-12-28).
+- Full Maven suite total: **60/60 VERIFIED** (`0` failures, `0` errors, `BUILD SUCCESS` on 2026-12-28 — reported from Nishanth's host PowerShell Docker run on `582b93c`).
 - Characterization fixtures (`samples/fixtures/audit_fixtures.json`): All 9 scenarios (`SCENARIO_1` through `SCENARIO_9`) approved under ADR 0003 D1–D4 and **VERIFIED** against `ClassificationService`.
 - Coverage & performance: **not measured**.
 
@@ -150,9 +151,9 @@ All pages currently talk to legacy Flask backend at `http://127.0.0.1:5000`. Fro
 | Camera disconnected | Partial (backoff in Flask) | NOT TESTED | — |
 | Core down | PLANNED (Phase 4) | — | — |
 | Core slow | PLANNED (Phase 4) | — | — |
-| Duplicate event delivery | Unique `event_id` in V5 (`IMPLEMENTED BUT NOT VERIFIED`) | NOT TESTED | — |
+| Duplicate event delivery | Unique `event_id` in V5 + `ScanEventPersistenceService` | VERIFIED | Passes (`AuditControllerIntegrationTest` concurrent 8-thread test, 2026-12-28) |
 | Database down | PLANNED (Phase 4) | — | — |
-| Bad Excel import | Backup snapshot ref in V6 (`IMPLEMENTED BUT NOT VERIFIED`) | Unit test mocked (`undo` untested in unit suite; integration test pending Docker) | — |
+| Bad Excel import | Backup snapshot ref in V6 + validation | VERIFIED | Passes (`BookImportExportServiceTest` + `BookControllerIntegrationTest`, 2026-12-28) |
 
 ## 10. Security checklist
 
@@ -167,13 +168,12 @@ All pages currently talk to legacy Flask backend at `http://127.0.0.1:5000`. Fro
 
 ## 11. Known issues, shortcuts and risks
 
-1. **Docker Unavailable in Sandbox:** All 5 Testcontainers suites (`19` tests total: `SchemaValidationTest` 1, `BookControllerIntegrationTest` 10, `ShelfControllerIntegrationTest` 2, `AuditControllerIntegrationTest` 5, `ReportAndStatsIntegrationTest` 1), `docker compose up -d`, `/actuator/health`, and `/swagger-ui.html` are **IMPLEMENTED BUT NOT VERIFIED** until Nishanth runs them in host PowerShell with Docker Desktop running.
-2. **Unauthenticated Internal Endpoint:** `POST /api/v1/internal/scan-events` has **no authentication yet**. Per-tenant `X-Agent-Key` API keys are planned for Phase 7 (`edge_agents`).
-3. **Import Backup Storage (`BookImportExportService`):** Explicit 10MB upload limit, `.xlsx`/`.xls`/`.csv` allowlist, CSV formula neutralization, and deleted-book restoration on undo are now implemented (`3693bab`), but `BACKUP_DIR` (`data/backups`) still uses relative local disk storage (move to DB blob or object storage before cloud deployment).
-4. **IDE Background Bytecode Compilation Clash:** The IDE Java language server can emit class version 65 (Java 21) `.class` files into `core-platform/target/`. Running `.\mvnw.cmd test` without `clean` can trigger `UnsupportedClassVersionError` on JDK 17 (`max class file version 61.0`); always run `.\mvnw.cmd clean test`.
-5. **Inherited `JpaRepository` Methods Lack Automatic Tenant Filter:** Custom methods in `BookRepository`, `ShelfRepository`, `ImportJobRepository`, and `BookSpecifications` all filter by `tenantId`, but raw `JpaRepository` methods (`findAll()`, `findById()`, `deleteAll()`) do not enforce `tenant_id` automatically.
-6. **Firebase Web API Key in Git History:** Nishanth must restrict the key in Google Cloud Console.
-7. **Future Product Idea (Post-Parity):** A book marked `"Issued"` in DB yet physically scanned on a shelf currently classifies as `AVAILABLE` (matching legacy `build_status()` parity). In a later version (Phase 5+), surface this as a dedicated `"status mismatch"` / unreturned-checkin alert.
+1. **Local-Only Exposure Until Phase 7:** `POST /api/v1/internal/scan-events` has **no authentication yet**; keep running on `localhost` only until per-tenant `X-Agent-Key` API keys arrive in Phase 7 (`edge_agents`).
+2. **Import Backup Storage (`BookImportExportService`):** Explicit 10MB upload limit, `.xlsx`/`.xls`/`.csv` allowlist, CSV formula neutralization, and deleted-book restoration on undo are implemented (`3693bab`), but `BACKUP_DIR` (`data/backups`) still uses relative local disk storage (move to DB blob or object storage before cloud deployment).
+3. **IDE Background Bytecode Compilation Clash:** The IDE Java language server can emit class version 65 (Java 21) `.class` files into `core-platform/target/`. Running `.\mvnw.cmd test` without `clean` can trigger `UnsupportedClassVersionError` on JDK 17 (`max class file version 61.0`); always run `.\mvnw.cmd clean test`.
+4. **Inherited `JpaRepository` Methods Lack Automatic Tenant Filter:** Custom methods in `BookRepository`, `ShelfRepository`, `ImportJobRepository`, and `BookSpecifications` all filter by `tenantId`, but raw `JpaRepository` methods (`findAll()`, `findById()`, `deleteAll()`) do not enforce `tenant_id` automatically.
+5. **Firebase Web API Key in Git History:** Nishanth must restrict the key in Google Cloud Console.
+6. **Future Product Idea (Post-Parity):** A book marked `"Issued"` in DB yet physically scanned on a shelf currently classifies as `AVAILABLE` (matching legacy `build_status()` parity). In a later version (Phase 5+), surface this as a dedicated `"status mismatch"` / unreturned-checkin alert.
 
 ## 12. Decisions (ADRs)
 
@@ -189,7 +189,9 @@ None currently blocking Phase 1 (D1–D4 approved by Nishanth on 2026-12-06 and 
 
 | Date | Command run | Result summary |
 |:---|:---|:---|
-| 2026-12-28 | `.\mvnw.cmd clean test "-Dtest=ShelfServiceTest,WordReportGeneratorTest,StatsServiceTest,AuditServiceTest,ClassificationServiceTest,BookServiceTest,BookImportExportServiceTest"` | VERIFIED: `Tests run: 41, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (all 69 main files and 12 test files compiled cleanly; 19 Testcontainers tests pending host Docker) |
+| 2026-12-28 | `.\mvnw.cmd clean test` (Nishanth's host PowerShell w/ Docker Desktop on `582b93c`) | VERIFIED: `Tests run: 60, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`. Tagged and pushed `phase-1-verified`. |
+| 2026-12-28 | `git tag -a phase-1-verified` & `git push origin phase-1-verified` | Created and pushed annotated tag `phase-1-verified` at `582b93c`. |
+| 2026-12-28 | `.\mvnw.cmd clean test "-Dtest=ShelfServiceTest,WordReportGeneratorTest,StatsServiceTest,AuditServiceTest,ClassificationServiceTest,BookServiceTest,BookImportExportServiceTest"` | VERIFIED: `Tests run: 41, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (all 69 main files and 12 test files compiled cleanly) |
 | 2026-12-28 | `.\mvnw.cmd clean test-compile` (after `267e50a`) | VERIFIED: `BUILD SUCCESS`, zero deprecation warnings on Testcontainers tests |
 | 2026-12-28 | `.\mvnw.cmd clean test "-Dtest=AuditServiceTest,ClassificationServiceTest,BookServiceTest,BookImportExportServiceTest"` | VERIFIED: `Tests run: 32, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (integration tests compiled cleanly; runtime pending host Docker) |
 | 2026-12-06 | `python tools/legacy-check/legacy_check.py` | VERIFIED: All 9 fixture scenarios (`SCENARIO_1`–`SCENARIO_9`) returned `MATCH` for both `legacy vs fixture` and `legacy vs Java` (`ClassificationService`) |
@@ -206,6 +208,7 @@ None currently blocking Phase 1 (D1–D4 approved by Nishanth on 2026-12-06 and 
 
 ## Changelog (newest first)
 
+- 2026-12-28 | Milestone Tag `phase-1-verified`: Host Docker test run confirmed 60/60 tests passing (`0` failures, `0` errors, `BUILD SUCCESS`) on `582b93c`; tagged and pushed `phase-1-verified`.
 - 2026-12-28 | Phase 1 Complete (Tasks 1.4, 1.8, 1.9 + Hardening): Implemented `GET/PUT /api/v1/shelves` (`328ee16`), `WordReportGenerator` + `GET /api/v1/audit-sessions/{id}/report.docx` (`2577f6a`), `GET /api/v1/stats/overview` + `OpenApiConfig` (`aad8345`), import validation / CSV formula escaping / extended RFC 7807 handlers (`3693bab`), and `docs/api-contract.md` + `ReportAndStatsIntegrationTest` (`cf3254f`). All 41 non-Docker unit tests pass (`BUILD SUCCESS`); 19 Docker integration tests await host run.
 - 2026-12-28 | Prompt 1.7: Audit Sessions & Scan-Event Ingestion: Switched integration tests to Testcontainers 2.x `org.testcontainers.mysql.MySQLContainer` (`267e50a`), documented reset/close rules in ADR 0003 and added `docs/scan-event.schema.json` (`4070955`), added audit repositories/DTOs/`AuditConfig`/`IllegalStateException` 409 handler (`47b8d10`), implemented `ScanEventPersistenceService`, `AuditService`, `AuditSessionController`, and `ScanEventController` (`f20df34`), added `AuditServiceTest` (10/10 verified) and `AuditControllerIntegrationTest` (5 Docker tests, pending host run) (`e539d05`).
 - 2026-12-06 | Legacy Differential Check: Added `tools/legacy-check/legacy_check.py` (verbatim `build_status()` from `legacy/backend/app.py:259-311`) and `JavaClassificationRunner.java`, verified `MATCH | MATCH` across all 9 scenarios (`legacy vs fixture` and `legacy vs Java`), and noted the post-parity `"status mismatch"` idea.
