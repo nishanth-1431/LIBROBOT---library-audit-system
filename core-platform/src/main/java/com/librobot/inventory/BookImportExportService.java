@@ -34,6 +34,8 @@ import java.util.*;
 public class BookImportExportService {
 
     private static final String DEFAULT_SHELF = "A1";
+    private static final long MAX_FILE_SIZE_BYTES = 10L * 1024 * 1024;
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".xlsx", ".xls", ".csv");
     private static final Path BACKUP_DIR = Paths.get("data", "backups");
 
     private final BookRepository bookRepository;
@@ -53,6 +55,7 @@ public class BookImportExportService {
 
     @Transactional
     public ImportSummaryResponse importBooks(MultipartFile file) throws IOException {
+        validateUpload(file);
         String tenantId = TenantContext.getTenantId();
         String originalFilename = file.getOriginalFilename() != null ? file.getOriginalFilename() : "import_file";
         String jobId = UUID.randomUUID().toString();
@@ -189,22 +192,28 @@ public class BookImportExportService {
             deletedCount = bookRepository.deleteByTenantIdAndBarcodeIn(tenantId, payload.createdBarcodes);
         }
 
-        // 2. Restore overwritten books
+        // 2. Restore overwritten books (re-create if deleted after import)
         int restoredCount = 0;
         if (payload.overwrittenSnapshots != null) {
             for (BookSnapshot snapshot : payload.overwrittenSnapshots) {
                 Optional<Book> bookOpt = bookRepository.findByTenantIdAndBarcode(tenantId, snapshot.barcode());
-                if (bookOpt.isPresent()) {
-                    Book book = bookOpt.get();
-                    book.setTitle(snapshot.title());
-                    book.setAuthor(snapshot.author());
-                    book.setDepartment(snapshot.department());
-                    book.setStatus(snapshot.status());
-                    book.setShelfCode(snapshot.shelfCode());
-                    book.setUpdatedAt(Instant.now());
-                    bookRepository.save(book);
-                    restoredCount++;
-                }
+                Book book = bookOpt.orElseGet(() -> new Book(
+                        tenantId,
+                        snapshot.barcode(),
+                        snapshot.title(),
+                        snapshot.author(),
+                        snapshot.department(),
+                        snapshot.status(),
+                        snapshot.shelfCode()
+                ));
+                book.setTitle(snapshot.title());
+                book.setAuthor(snapshot.author());
+                book.setDepartment(snapshot.department());
+                book.setStatus(snapshot.status());
+                book.setShelfCode(snapshot.shelfCode());
+                book.setUpdatedAt(Instant.now());
+                bookRepository.save(book);
+                restoredCount++;
             }
         }
 
@@ -301,12 +310,12 @@ public class BookImportExportService {
 
             for (Book book : books) {
                 csvPrinter.printRecord(
-                        book.getBarcode(),
-                        book.getTitle(),
-                        book.getAuthor() != null ? book.getAuthor() : "",
-                        book.getDepartment() != null ? book.getDepartment() : "",
-                        book.getStatus() != null ? book.getStatus().name() : "AVAILABLE",
-                        book.getShelfCode() != null ? book.getShelfCode() : ""
+                        sanitizeCsvCell(book.getBarcode()),
+                        sanitizeCsvCell(book.getTitle()),
+                        sanitizeCsvCell(book.getAuthor() != null ? book.getAuthor() : ""),
+                        sanitizeCsvCell(book.getDepartment() != null ? book.getDepartment() : ""),
+                        sanitizeCsvCell(book.getStatus() != null ? book.getStatus().name() : "AVAILABLE"),
+                        sanitizeCsvCell(book.getShelfCode() != null ? book.getShelfCode() : "")
                 );
             }
             csvPrinter.flush();
@@ -314,8 +323,34 @@ public class BookImportExportService {
         }
     }
 
+    private void validateUpload(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Uploaded file must not be empty");
+        }
+        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+            throw new IllegalArgumentException("Uploaded file exceeds maximum allowed size of 10MB");
+        }
+        String originalFilename = file.getOriginalFilename();
+        String lower = originalFilename != null ? originalFilename.toLowerCase(Locale.ROOT) : "";
+        boolean allowed = ALLOWED_EXTENSIONS.stream().anyMatch(lower::endsWith);
+        if (!allowed) {
+            throw new IllegalArgumentException("Unsupported file type. Allowed formats: .xlsx, .xls, .csv");
+        }
+    }
+
+    private static String sanitizeCsvCell(String value) {
+        if (value == null || value.isEmpty()) {
+            return "";
+        }
+        char first = value.charAt(0);
+        if (first == '=' || first == '+' || first == '-' || first == '@') {
+            return "'" + value;
+        }
+        return value;
+    }
+
     private List<ParsedBookRow> parseFile(MultipartFile file) throws IOException {
-        String filename = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase() : "";
+        String filename = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase(Locale.ROOT) : "";
         if (filename.endsWith(".csv")) {
             return parseCsv(file.getInputStream());
         } else {

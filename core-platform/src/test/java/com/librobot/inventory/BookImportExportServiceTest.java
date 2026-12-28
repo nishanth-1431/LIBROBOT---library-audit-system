@@ -150,4 +150,34 @@ class BookImportExportServiceTest {
             assertThat(sheet.getRow(1).getCell(1).getStringCellValue()).isEqualTo("Algorithms");
         }
     }
+
+    @Test
+    @DisplayName("Import rejects unsupported file extensions and empty files")
+    void importBooks_RejectsInvalidFileTypeAndEmptyFile() {
+        MockMultipartFile exeFile = new MockMultipartFile(
+                "file", "malware.exe", "application/octet-stream", "data".getBytes(StandardCharsets.UTF_8)
+        );
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.importBooks(exeFile))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Unsupported file type");
+
+        MockMultipartFile emptyFile = new MockMultipartFile(
+                "file", "empty.csv", "text/csv", new byte[0]
+        );
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.importBooks(emptyFile))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("empty");
+    }
+
+    @Test
+    @DisplayName("Export CSV neutralizes leading formula characters against CSV injection")
+    void exportBooks_Csv_NeutralizesFormulaInjection() throws IOException {
+        Book malicious = new Book("default-tenant", "BC-999", "=CMD|' /C calc'!A0", "+Author", "CS", BookStatus.AVAILABLE, "C1");
+        when(bookRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class)))
+                .thenReturn(List.of(malicious));
+
+        String csv = new String(service.exportBooks("csv"), StandardCharsets.UTF_8);
+        assertThat(csv).contains("'=CMD|' /C calc'!A0");
+        assertThat(csv).contains("'+Author");
+    }
 }
