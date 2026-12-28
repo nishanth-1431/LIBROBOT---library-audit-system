@@ -32,7 +32,19 @@ public interface BookRepository extends JpaRepository<Book, Long>, JpaSpecificat
 
     @Modifying
     @Query("DELETE FROM Book b WHERE b.tenantId = :tenantId AND b.barcode IN :barcodes")
-    int deleteByTenantIdAndBarcodeIn(@Param("tenantId") String tenantId, @Param("barcodes") Collection<String> barcodes);
+    int deleteByTenantIdAndBarcodeIn(@Param("tenantId") String tenantId,
+            @Param("barcodes") Collection<String> barcodes);
 
     long countByTenantId(String tenantId);
+
+    long countByTenantIdAndStatus(String tenantId, BookStatus status);
+
+    @Query("SELECT DISTINCT b.shelfCode FROM Book b WHERE b.tenantId = :tenantId AND b.shelfCode IS NOT NULL AND b.shelfCode <> '' ORDER BY b.shelfCode ASC")
+    List<String> findDistinctShelfCodesByTenantId(@Param("tenantId") String tenantId);
+
+    @Query("SELECT COALESCE(NULLIF(TRIM(b.department), ''), 'General'), COUNT(b) FROM Book b WHERE b.tenantId = :tenantId GROUP BY COALESCE(NULLIF(TRIM(b.department), ''), 'General') ORDER BY COUNT(b) DESC")
+    List<Object[]> countByDepartmentForTenant(@Param("tenantId") String tenantId);
+
+    @Query("SELECT COALESCE(NULLIF(TRIM(b.shelfCode), ''), 'Unassigned'), COUNT(b) FROM Book b WHERE b.tenantId = :tenantId GROUP BY COALESCE(NULLIF(TRIM(b.shelfCode), ''), 'Unassigned') ORDER BY COALESCE(NULLIF(TRIM(b.shelfCode), ''), 'Unassigned') ASC")
+    List<Object[]> countByShelfForTenant(@Param("tenantId") String tenantId);
 }
