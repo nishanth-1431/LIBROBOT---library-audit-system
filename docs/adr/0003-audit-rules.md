@@ -35,6 +35,8 @@ Inspection of `legacy/backend/app.py` (`build_status()` lines 259–311, `vision
 
 - **D4 — Fixed Session Scope & Dynamic Recomputation:**
   - An audit session's `target_shelf` is fixed at session creation time (`null` or blank means whole-library mode). Auditing a different shelf requires starting a new session.
+  - Resetting a session (`POST /api/v1/audit-sessions/{id}/reset`) deletes all `scan_events` belonging to that session while keeping the session active and its `target_shelf` fixed (parity with legacy `/reset_session`).
+  - Closing a session (`POST /api/v1/audit-sessions/{id}/close`) marks it `CLOSED` with `ended_at` populated; closed sessions reject any new scan events with `409 Conflict`.
   - Audit summary lists (`available`, `missing`, `safely_issued`, `misplaced`) are always pure-recomputed from the session's deduplicated set of scanned barcodes plus the current catalog and fixed `target_shelf`, matching legacy `build_status()`.
 
 ---

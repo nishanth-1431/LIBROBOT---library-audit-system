@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://librobot.local/schemas/scan-event.schema.json",
+  "title": "Libro-Bot Scan Event",
+  "description": "Contract payload sent by the Python vision service to POST /api/v1/internal/scan-events (LIBROBOT_MASTER_PLAN.md Section 6.2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "sessionId",
+    "barcode"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 36,
+      "description": "Unique event identifier (typically UUID v4) used for idempotent ingestion and retry safety."
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 36,
+      "description": "Identifier of the target ACTIVE audit session (CHAR(36))."
+    },
+    "barcode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Decoded barcode string (stored and compared with case-sensitive utf8mb4_bin collation)."
+    },
+    "symbology": {
+      "type": ["string", "null"],
+      "maxLength": 32,
+      "description": "Barcode symbology (e.g., CODE128, EAN13, QR)."
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Optional decoder confidence score in [0.0, 1.0]."
+    },
+    "capturedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp when the vision service captured the frame."
+    },
+    "source": {
+      "type": ["string", "null"],
+      "maxLength": 64,
+      "description": "Camera or edge agent identifier (e.g., camera-0)."
+    },
+    "ocr": {
+      "type": ["string", "null"],
+      "description": "Optional OCR spine text fallback (reserved for Phase 5; null in Phase 1-4)."
+    },
+    "colorHint": {
+      "type": ["string", "null"],
+      "description": "Optional HSV cover colour hint (reserved for Phase 5; null in Phase 1-4)."
+    }
+  }
+}
